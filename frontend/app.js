@@ -17,23 +17,32 @@ const themeBtn = $('themeBtn');
 const compileBox = $('compileBox');
 const MONACO_BASE = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min';
 
+// 使わない import はコンパイルエラーになるので、ひな形では本当に使うものだけ import する
 const TEMPLATE = `package main
 import (
-  "fmt"
-  "math"
-  "math/big"
-  "strings"
-  "sort"
-  "slices"
-  "container/heap"
-  "bufio"
-  "os"
+	"bufio"
+	"fmt"
+	"os"
+	"strconv"
 )
+var (sc = bufio.NewScanner(os.Stdin);out = bufio.NewWriter(os.Stdout);)
 func main() {
-	var n int
-	fmt.Scan(&n)
+	defer out.Flush()
+	sc.Buffer(make([]byte, 1024*1024), 1<<30)
+	sc.Split(bufio.ScanWords)
+
+	n := readInt()
 	// 処理はここから
+    // fmt.Fprintln(out, ...)
+	ans(n)
 }
+
+func readStr() string {if !sc.Scan() {panic("入力が足りない") };return sc.Text()}
+func readInt() int {n, err := strconv.Atoi(readStr());if err != nil {panic(err)};return n}
+func readFloat() float64 {f, err := strconv.ParseFloat(readStr(), 64);if err != nil {panic(err)};return f}
+func readInts(n int) []int {a := make([]int, n);for i := range a {a[i] = readInt()};return a}
+func readStrs(n int) []string {a := make([]string, n);for i := range a {a[i] = readStr()};return a}
+func ans(a ...any) {for i, v := range a { if i > 0 {out.WriteByte(' ')};switch x := v.(type) {case []int: for j, y := range x {if j > 0 {out.WriteByte(' ')};out.WriteString(strconv.Itoa(y))};case []string: for j, y := range x {if j > 0 {out.WriteByte(' ')};out.WriteString(y)};default: fmt.Fprint(out, v) }};out.WriteByte('\\n')}
 `;
 
 const LABELS = {
@@ -59,6 +68,10 @@ const PANICS = [
   ['all goroutines are asleep', 'デッドロックしました'],
   ['out of memory', 'メモリが足りません'],
   ['makeslice: len out of range', 'make で作ろうとしたスライスの長さが不正です(負の数・大きすぎる)'],
+  // ひな形の入力関数が出す panic
+  ['入力が足りません', '入力にある数より多く読み込もうとしました(読み込む回数・ケースの入力を確認)'],
+  ['strconv.Atoi: parsing', '数値でないものを readInt で読もうとしました(文字列なら readStr を使います)'],
+  ['strconv.ParseFloat: parsing', '数値でないものを readFloat で読もうとしました'],
 ];
 
 // コンパイルエラーのメッセージにひとこと説明を添える(Goは使っていない変数・importもエラーになる)
